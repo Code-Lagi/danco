@@ -350,7 +350,7 @@
       align-items: center;
       gap: 6px;
       padding: 0 10px;
-      transition: opacity 0.15s, transform 0.1s;
+      transition: opacity 0.15s;
     }
 
     .note-label.left {
@@ -367,14 +367,18 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 60px;
-      padding: 3px 10px;
+      width: 84px;
+      height: 26px;
+      padding: 0 8px;
       border-radius: 8px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       background: rgba(20, 12, 8, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #d6c5b3;
+      white-space: nowrap;
+      transform: none;
+      transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
     }
 
     .note-badge small {
@@ -401,12 +405,12 @@
       color: #bae6fd;
     }
 
-    /* Active pressed note badge */
+    /* Active pressed note badge (giữ nguyên kích thước) */
     .note-row.active-row.inner-mode .note-label.left .note-badge {
       background: var(--inner-color);
       color: #140c08;
       border-color: #fff;
-      transform: scale(1.08);
+      transform: none;
       box-shadow: 0 0 12px var(--amber-glow);
     }
 
@@ -414,7 +418,7 @@
       background: var(--outer-color);
       color: #08121a;
       border-color: #fff;
-      transform: scale(1.08);
+      transform: none;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
     }
 
@@ -1181,7 +1185,6 @@
       function updateAudioAndVisuals() {
         const hasBowTouch = bowPointers.size > 0;
         const neckPointer = getLowestNeckPointer();
-        // Chỉ phát âm khi đang chạm giữ nút kéo dây trong hoặc kéo dây ngoài
         const shouldPlay = hasBowTouch;
 
         const semitones = neckPointer ? neckPointer.semitones : 0;
