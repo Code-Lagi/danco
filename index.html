@@ -754,7 +754,7 @@
     <div class="hud-bar">
       <div class="hud-status">
         <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">Giữ nút dây bên dưới để kéo, hoặc chạm nốt trên cần đàn</span>
+        <span id="statusText">Giữ nút Kéo dây trong / Kéo dây ngoài ở dưới để phát tiếng</span>
       </div>
       <div class="hud-note" id="hudNote">—</div>
     </div>
@@ -809,7 +809,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2>Cài đặt & Cách chơi</h2>
-        <button class="close-btn" id="closeModalBtn">&times;</button>
+        <button class="close-btn" id="closeModalBtn">×</button>
       </div>
 
       <div class="setting-group">
@@ -828,8 +828,8 @@
           <button class="seg-btn" data-tuning="DA">Dây Hò cao (+1 cung)</button>
         </div>
         <label class="toggle-row">
-          <span>Chạm trực tiếp cần đàn tự phát tiếng (1 tay)</span>
-          <input type="checkbox" id="tapToPlayCheck" checked />
+          <span>Chạm trực tiếp cần đàn tự phát tiếng</span>
+          <input type="checkbox" id="tapToPlayCheck" disabled />
         </label>
       </div>
 
@@ -837,9 +837,9 @@
         <span class="setting-label">Hệ thống chữ nhạc cổ truyền</span>
         <ul class="guide-list">
           <li><strong>Ngũ cung chính:</strong> Hò – Xự – Xàng – Xê – Cống – Liêu – Ú – Xáng – Xế.</li>
-          <li><strong>Âm phụ (Thất cung):</strong> Xư, Y (giữa Xự &amp; Xàng); Oán, Phàn (giữa Cống &amp; Liêu).</li>
-          <li><strong>Cách chơi 2 tay:</strong> 1 ngón giữ nút <em>Kéo Dây Trong (Hò)</em> hoặc <em>Dây Ngoài (Xê)</em> ở dưới; tay kia bấm hoặc vuốt trên cần đàn.</li>
-          <li><strong>Ngân / Rung dây:</strong> Lắc nhẹ ngón tay sang trái/phải khi đang bấm nốt để ngân tiếng éo on đặc trưng.</li>
+          <li><strong>Âm phụ (Thất cung):</strong> Xư, Y (giữa Xự & Xàng); Oán, Phàn (giữa Cống & Liêu).</li>
+          <li><strong>Cách chơi:</strong> Giữ nút <em>Kéo dây trong</em> hoặc <em>Kéo dây ngoài</em> ở dưới để phát tiếng; tay kia bấm hoặc vuốt trên cần đàn để đổi nốt.</li>
+          <li><strong>Ngân / Rung dây:</strong> Lắc nhẹ ngón tay sang trái/phải khi đang bấm nốt và kéo vĩ để ngân tiếng.</li>
         </ul>
       </div>
     </div>
@@ -847,8 +847,6 @@
 
   <script>
     (() => {
-      // --- Bảng chữ nhạc cổ truyền Việt Nam theo từng nửa cung tính từ dây buông Hò (0) ---
-      // Dây Trong = Hò (0), Dây Ngoài = Xê (+7 nửa cung - quãng 5 đúng)
       const TRAD_NOTES = [
         { name: 'Hò',    sub: 'Buông' }, // 0
         { name: 'Hò+',   sub: '' },      // 1
@@ -880,29 +878,24 @@
       const TUNINGS = {
         CG: {
           label: 'Dây Hò - Xê (Âm chuẩn)',
-          innerMidi: 60, // C4 -> Hò
-          outerMidi: 67  // G4 -> Xê
+          innerMidi: 60,
+          outerMidi: 67
         },
         DA: {
           label: 'Dây Hò - Xê (Âm cao)',
-          innerMidi: 62, // D4 -> Hò
-          outerMidi: 69  // A4 -> Xê
+          innerMidi: 62,
+          outerMidi: 69
         }
       };
 
-      // Các nấc bấm theo nửa cung từ 0 đến 12
       const SCALE_MODES = {
         pentatonic: {
           name: 'Ngũ cung',
-          // Trong: Hò, Xự, Xàng, Xê, Cống, Liêu
-          // Ngoài: Xê, Cống, Liêu, Ú, Ý, Xế
           steps: [0, 2, 5, 7, 9, 12],
           continuous: false
         },
         basic: {
           name: 'Thất cung',
-          // Trong: Hò, Xự, Y, Xàng, Xê, Cống, Oán, Liêu
-          // Ngoài: Xê, Cống, Phàn, Liêu, Ú, Ý, Xáng, Xế
           steps: [0, 2, 4, 5, 7, 9, 10, 12],
           continuous: false
         },
@@ -922,20 +915,18 @@
         return TRAD_NOTES[idx];
       }
 
-      // --- App State ---
       const state = {
         tuning: 'CG',
         scaleMode: 'pentatonic',
         activeString: 'inner',
         vibratoEnabled: true,
-        tapToPlay: true,
+        tapToPlay: false,
         currentSemitones: 0
       };
 
       const bowPointers = new Map();
       const neckPointers = new Map();
 
-      // --- Web Audio API Synthesizer ---
       class DanNhiSynth {
         constructor() {
           this.ctx = null;
@@ -1098,7 +1089,6 @@
 
       const synth = new DanNhiSynth();
 
-      // --- DOM References ---
       const neckEl = document.getElementById('neck');
       const notesOverlay = document.getElementById('notesOverlay');
       const fingerCursor = document.getElementById('fingerCursor');
@@ -1122,7 +1112,6 @@
       const tuningGroup = document.getElementById('tuningGroup');
       const tapToPlayCheck = document.getElementById('tapToPlayCheck');
 
-      // --- Render Neck Note Positions ---
       function renderNeckNotes() {
         const tuning = TUNINGS[state.tuning];
         const mode = SCALE_MODES[state.scaleMode];
@@ -1160,7 +1149,6 @@
         scaleNameLabel.textContent = mode.name;
       }
 
-      // --- Pitch & Active State Resolution ---
       function getLowestNeckPointer() {
         if (neckPointers.size === 0) return null;
         let lowest = null;
@@ -1193,7 +1181,8 @@
       function updateAudioAndVisuals() {
         const hasBowTouch = bowPointers.size > 0;
         const neckPointer = getLowestNeckPointer();
-        const shouldPlay = hasBowTouch || (state.tapToPlay && neckPointer !== null);
+        // Chỉ phát âm khi đang chạm giữ nút kéo dây trong hoặc kéo dây ngoài
+        const shouldPlay = hasBowTouch;
 
         const semitones = neckPointer ? neckPointer.semitones : 0;
         state.currentSemitones = semitones;
@@ -1206,8 +1195,8 @@
         bowInnerBtn.classList.toggle('selected', state.activeString === 'inner');
         bowOuterBtn.classList.toggle('selected', state.activeString === 'outer');
 
-        bowInnerBtn.classList.toggle('active', Array.from(bowPointers.values()).includes('inner') || (shouldPlay && state.activeString === 'inner'));
-        bowOuterBtn.classList.toggle('active', Array.from(bowPointers.values()).includes('outer') || (shouldPlay && state.activeString === 'outer'));
+        bowInnerBtn.classList.toggle('active', Array.from(bowPointers.values()).includes('inner'));
+        bowOuterBtn.classList.toggle('active', Array.from(bowPointers.values()).includes('outer'));
 
         const rows = notesOverlay.querySelectorAll('.note-row');
         const closestStep = Math.round(semitones);
@@ -1252,14 +1241,11 @@
         } else {
           synth.stop();
           statusDot.className = 'status-dot';
-          statusText.textContent = state.tapToPlay
-            ? 'Giữ nút dây bên dưới để kéo, hoặc chạm nốt trên cần đàn'
-            : 'Giữ nút Dây Trong / Ngoài ở dưới để kéo, tay kia bấm cần đàn';
+          statusText.textContent = 'Giữ nút Kéo dây trong / Kéo dây ngoài ở dưới để phát tiếng';
           hudNote.textContent = '—';
         }
       }
 
-      // --- Pointer Events: Bow Buttons ---
       function attachBowEvents(btn, stringType) {
         btn.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -1287,10 +1273,8 @@
       attachBowEvents(bowInnerBtn, 'inner');
       attachBowEvents(bowOuterBtn, 'outer');
 
-      // --- Pointer Events: Neck ---
       neckEl.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        synth.ensureContext();
         neckEl.setPointerCapture(e.pointerId);
         const yRatio = computeYRatioFromClientY(e.clientY);
         neckPointers.set(e.pointerId, {
@@ -1323,7 +1307,6 @@
       neckEl.addEventListener('pointerup', releaseNeck);
       neckEl.addEventListener('pointercancel', releaseNeck);
 
-      // --- Top Bar Controls & Settings ---
       const modeOrder = ['pentatonic', 'basic', 'free'];
       scaleCycleBtn.addEventListener('click', () => {
         const nextIdx = (modeOrder.indexOf(state.scaleMode) + 1) % modeOrder.length;
@@ -1369,7 +1352,8 @@
       });
 
       tapToPlayCheck.addEventListener('change', () => {
-        state.tapToPlay = tapToPlayCheck.checked;
+        state.tapToPlay = false;
+        tapToPlayCheck.checked = false;
         updateAudioAndVisuals();
       });
 
